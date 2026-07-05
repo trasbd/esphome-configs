@@ -32,6 +32,9 @@ esp32_camera_web_server:
   - port: 8081
     mode: snapshot
 
+psram:
+  
+
 esp32_camera:
   external_clock:
     pin: GPIO21
