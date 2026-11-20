@@ -62,6 +62,7 @@ font:
     glyphs:
       - 0123456789na
       - °F
+      - .
   - file: "fonts/pixelmix.ttf"
     id: digit_fontt
     size: 5
