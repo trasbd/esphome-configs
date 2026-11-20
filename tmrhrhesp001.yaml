@@ -39,10 +39,11 @@ sensor:
     model: DHT22
     pin: 25
     temperature:
-      name: "$devicename Temperature"
+      name: $devicename Temperature
       filters:
-      - lambda: return x * (9.0/5.0) + 32.0;
-      unit_of_measurement: "°F"
+        - lambda: return x * (9.0/5.0) + 32.0;
+      unit_of_measurement: °F
+      id: temp
     humidity:
       name: "$devicename Humidity"
       filters:
@@ -58,16 +59,19 @@ font:
   - file: "fonts/pixelmix.ttf"
     id: digit_font
     size: 8
-    glyphs: '0123456789na'
+    glyphs:
+      - 0123456789na
+      - °F
   - file: "fonts/pixelmix.ttf"
     id: digit_fontt
     size: 5
-    glyphs: 'mg/dl'
+    glyphs:
+      - °F
 
 graph:
 # Show bare-minimum auto-ranged graph
 - id: single_temperature_graph
-  sensor: tmrglucose
+  sensor: temp
   line_thickness: 1
   duration: 40min
   width: 8
@@ -86,11 +90,11 @@ display:
     intensity: 1
     scroll_enable: false
     rotate_chip: 0
-    update_interval: 1s
+    update_interval: 15s
     lambda: |-
 
-      it.printf(0, 0, id(digit_font), "%.0f", id(tmrglucose).state);
-      it.print(it.get_width(), 0, id(digit_fontt), TextAlign::TOP_RIGHT, "mg/dl");
+      it.printf(0, 0, id(digit_font), "%.1f", id(temp).state);
+      it.print(it.get_width(), 0, id(digit_font), TextAlign::TOP_RIGHT, "°F");
 
   - platform: max7219digit
     cs_pin: 33
