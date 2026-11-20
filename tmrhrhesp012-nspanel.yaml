@@ -54,15 +54,15 @@ ota:
 api:
   encryption:
     key: "2d4ERfG1Tjofqwfj6FuPRRgbjqe+zzso5xuuhpXoqes="
-  services:
+  actions:
     # Service to play a song
-    - service: play_rtttl
+    - action: play_rtttl
       variables:
         song_str: string
       then:
         - rtttl.play:
             rtttl: !lambda "return song_str;"
-    - service: upload_tft
+    - action: upload_tft
       then:
         - button.press: tft_upload
 
