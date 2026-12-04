@@ -46,11 +46,6 @@ ota:
 sensor:
   - <<: !include .commonSensor.yaml
 
-  - platform: homeassistant
-    name: "Glucose"
-    entity_id: sensor.dexcom_thomas_m_robert_gmail_com_glucose_value
-    id: "tmrglucose"
-
   - platform: dht
     model: DHT22
     pin: 1 #TX
