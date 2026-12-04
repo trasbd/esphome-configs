@@ -50,11 +50,6 @@ sensor:
 #       - offset: -20.0
     update_interval: 15s
 
-  - platform: homeassistant
-    name: "Glucose"
-    entity_id: sensor.dexcom_thomas_m_robert_gmail_com_glucose_value
-    id: "tmrglucose"
-
 font:
   - file: "fonts/pixelmix.ttf"
     id: digit_font
