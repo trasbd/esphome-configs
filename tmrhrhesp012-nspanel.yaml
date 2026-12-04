@@ -35,7 +35,7 @@ wifi:
   manual_ip:
     static_ip: $deviceIP
     gateway: 192.168.86.1
-    subnet: 255.255.0.0
+    subnet: 255.255.240.0
     dns1: 192.168.86.46
 
 web_server:
@@ -70,9 +70,9 @@ esp32_ble_tracker:
   scan_parameters:
     active: False
 
-# bluetooth_proxy:
-#   active: True
-#   connection_slots: 2
+bluetooth_proxy:
+  active: True
+  connection_slots: 2
 
 # A reboot button is always useful
 button:
@@ -152,7 +152,7 @@ sensor:
     id: ntc_source
     pin: 38
     update_interval: 10s
-    attenuation: 11db
+    attenuation: 12db
 
   # Grab current temperature from Home Assistant
   - platform: homeassistant
@@ -401,41 +401,41 @@ script:
         } else if(id(weather_symbol).state == "cloudy") {
           icon_id=imgOffset+5;
           
-        } if(id(weather_symbol).state == "exceptional") {
+        } else if(id(weather_symbol).state == "exceptional") {
           icon_id=imgOffset+6;
           
-        } if(id(weather_symbol).state == "fog") {
+        } else if(id(weather_symbol).state == "fog") {
           icon_id=imgOffset+7;
           
-        } if(id(weather_symbol).state == "hail") {
+        } else if(id(weather_symbol).state == "hail") {
           icon_id=imgOffset+8;
           
-        } if(id(weather_symbol).state == "lightning") {
+        } else if(id(weather_symbol).state == "lightning") {
           icon_id=imgOffset+9;
           
-        } if(id(weather_symbol).state == "lightning-rainy") {
+        } else if(id(weather_symbol).state == "lightning-rainy") {
           icon_id=imgOffset+10;
           
-        } if(id(weather_symbol).state == "partlycloudy") {
+        } else if(id(weather_symbol).state == "partlycloudy") {
           if(id(sun_state).state == "below_horizon") {
             icon_id=imgOffset+20;
           } else {
             icon_id=imgOffset+11;
           }
           
-        } if(id(weather_symbol).state == "pouring") {
+        } else if(id(weather_symbol).state == "pouring") {
           icon_id=imgOffset+12;
           
-        } if(id(weather_symbol).state == "rainy") {
+        } else if(id(weather_symbol).state == "rainy") {
           icon_id=imgOffset+13;
           
-        } if(id(weather_symbol).state == "snowy") {
+        } else if(id(weather_symbol).state == "snowy") {
           icon_id=imgOffset+14;
           
-        } if(id(weather_symbol).state == "snowy-rainy") {
+        } else if(id(weather_symbol).state == "snowy-rainy") {
           icon_id=imgOffset+15;
           
-        } if(id(weather_symbol).state == "sunny") {
+        } else if(id(weather_symbol).state == "sunny") {
           if(id(sun_state).state == "below_horizon") {
             icon_id=imgOffset+4;
             
@@ -443,10 +443,10 @@ script:
             icon_id=imgOffset+16; 
           }
           
-        } if(id(weather_symbol).state == "windy") {
+        } else if(id(weather_symbol).state == "windy") {
           icon_id=imgOffset+18;
           
-        } if(id(weather_symbol).state == "windy-variant") {
+        } else if(id(weather_symbol).state == "windy-variant") {
           icon_id=imgOffset+19;
         }
 
