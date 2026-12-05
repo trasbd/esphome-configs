@@ -17,7 +17,7 @@ esp32:
       flash_chip: generic
       sram1_as_iram: true
 
-# Kept so the boot log reports whether PSRAM is present (boots fine without it).
+# Board has 8MB PSRAM (confirmed in boot log).
 psram:
   mode: quad
   speed: 80MHz
@@ -54,13 +54,12 @@ esp32_camera:
   href_pin: GPIO23
   pixel_clock_pin: GPIO22
   power_down_pin: GPIO32
-  # Frame buffer in normal RAM so it works even without PSRAM.
-  # If the log shows PSRAM found, switch to PSRAM and go up to 800x600 / quality 10.
-  frame_buffer_location: DRAM
-  frame_buffer_count: 1
+  # Board has 8MB PSRAM: keep two frame buffers there for smoother video.
+  frame_buffer_location: PSRAM
+  frame_buffer_count: 2
   # Image settings
-  resolution: 640x480
-  jpeg_quality: 12
+  resolution: 1024x768
+  jpeg_quality: 10
   max_framerate: 10 fps
   idle_framerate: 0.1 fps
 
