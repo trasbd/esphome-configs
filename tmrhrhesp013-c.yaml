@@ -13,6 +13,9 @@ esp32:
   board: esp32cam
   framework:
     type: esp-idf
+    advanced:
+      flash_chip: generic
+      sram1_as_iram: true
 
 # Kept so the boot log reports whether PSRAM is present (boots fine without it).
 psram:
