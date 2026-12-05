@@ -108,113 +108,113 @@ wifi:
 #   connection_slots: 1  # minimize connections it can hold
 
 
-ble_client:
-  - mac_address: BE:FF:C2:32:EF:5E
-    id: led_bar
-    name: "TMRHRHESP007 LED Bar"
-    on_connect: 
-        - esp32_ble_tracker.stop_scan:
-        - ble_client.ble_write:
-            id: led_bar
-            service_uuid: "FFF0"
-            characteristic_uuid: "FFF3"
-            # List of bytes to write.
-            value: [0x7e, 00, 04, 01, 00, 00, 00, 00, 0xef] 
-    on_disconnect: 
-        - esp32_ble_tracker.start_scan:
+# ble_client:
+#   - mac_address: BE:FF:C2:32:EF:5E
+#     id: led_bar
+#     name: "TMRHRHESP007 LED Bar"
+#     on_connect: 
+#         - esp32_ble_tracker.stop_scan:
+#         - ble_client.ble_write:
+#             id: led_bar
+#             service_uuid: "FFF0"
+#             characteristic_uuid: "FFF3"
+#             # List of bytes to write.
+#             value: [0x7e, 00, 04, 01, 00, 00, 00, 00, 0xef] 
+#     on_disconnect: 
+#         - esp32_ble_tracker.start_scan:
 
-button:
-   - platform: restart
-     name: "TMRHRHESP007 Restart"
-  # - platform: shutdown
-  #   name: "TMRHRHESP007 Shutdown"
+# button:
+#    - platform: restart
+#      name: "TMRHRHESP007 Restart"
+#   # - platform: shutdown
+#   #   name: "TMRHRHESP007 Shutdown"
 
-light:
-  - platform: status_led
-    name: "TMRHRHESP007 Status LED"
-    pin: GPIO4
+# light:
+#   - platform: status_led
+#     name: "TMRHRHESP007 Status LED"
+#     pin: GPIO4
 
-  - platform: rgb
-    name: "TMRHRHESP007 LED Bar"
-    id: led_bar_light
-    default_transition_length: 0ms
-    red: output_red
-    green: output_green
-    blue: output_blue
-    # on_turn_on:
-      # - lambda: |-
-      #       id(led_bar_light).publish_state(true);
-      # - ble_client.ble_write:
-      #     id: led_bar
-      #     service_uuid: "FFF0"
-      #     characteristic_uuid: "FFF3"
-      #     # List of bytes to write.
-      #     value: [0x7e, 00, 04, 01, 00, 00, 00, 00, 0xef]
-    #on_turn_off:
-      # - lambda: |-
-      #     id(led_bar_light).publish_state(false);
-      # - ble_client.ble_write:
-      #     id: led_bar
-      #     service_uuid: "FFF0"
-      #     characteristic_uuid: "FFF3"
-      #     # List of bytes to write.
-      #     value: [0x7e, 00, 04, 00, 00, 00, 00, 00, 0xef]
-    on_state: 
-      then:
-      #  - component.update: red_num
-        - delay: 500ms
-        - ble_client.ble_write:
-            id: led_bar
-            service_uuid: "FFF0"
-            characteristic_uuid: "FFF3"
-            # List of bytes to write.
-            #value: [0x7e, 00, 05, 03, R, G, B, 00, 0xef]
-            value: !lambda |-
-              return {0x7e, 00, 05, 03, (unsigned char)id(red_num).state, (unsigned char)id(green_num).state, (unsigned char)id(blue_num).state, 00, 0xef};
+#   - platform: rgb
+#     name: "TMRHRHESP007 LED Bar"
+#     id: led_bar_light
+#     default_transition_length: 0ms
+#     red: output_red
+#     green: output_green
+#     blue: output_blue
+#     # on_turn_on:
+#       # - lambda: |-
+#       #       id(led_bar_light).publish_state(true);
+#       # - ble_client.ble_write:
+#       #     id: led_bar
+#       #     service_uuid: "FFF0"
+#       #     characteristic_uuid: "FFF3"
+#       #     # List of bytes to write.
+#       #     value: [0x7e, 00, 04, 01, 00, 00, 00, 00, 0xef]
+#     #on_turn_off:
+#       # - lambda: |-
+#       #     id(led_bar_light).publish_state(false);
+#       # - ble_client.ble_write:
+#       #     id: led_bar
+#       #     service_uuid: "FFF0"
+#       #     characteristic_uuid: "FFF3"
+#       #     # List of bytes to write.
+#       #     value: [0x7e, 00, 04, 00, 00, 00, 00, 00, 0xef]
+#     on_state: 
+#       then:
+#       #  - component.update: red_num
+#         - delay: 500ms
+#         - ble_client.ble_write:
+#             id: led_bar
+#             service_uuid: "FFF0"
+#             characteristic_uuid: "FFF3"
+#             # List of bytes to write.
+#             #value: [0x7e, 00, 05, 03, R, G, B, 00, 0xef]
+#             value: !lambda |-
+#               return {0x7e, 00, 05, 03, (unsigned char)id(red_num).state, (unsigned char)id(green_num).state, (unsigned char)id(blue_num).state, 00, 0xef};
 
-output:
-  - platform: template
-    id: output_red
-    type: float
-    write_action:
-      - number.set: 
-          id: red_num
-          value: !lambda return state*255;
+# output:
+#   - platform: template
+#     id: output_red
+#     type: float
+#     write_action:
+#       - number.set: 
+#           id: red_num
+#           value: !lambda return state*255;
 
-  - platform: template
-    id: output_green
-    type: float
-    write_action:
-      - number.set: 
-          id: green_num
-          value: !lambda return state*255;
+#   - platform: template
+#     id: output_green
+#     type: float
+#     write_action:
+#       - number.set: 
+#           id: green_num
+#           value: !lambda return state*255;
 
-  - platform: template
-    id: output_blue
-    type: float
-    write_action:
-      - number.set: 
-          id: blue_num
-          value: !lambda return state*255;
+#   - platform: template
+#     id: output_blue
+#     type: float
+#     write_action:
+#       - number.set: 
+#           id: blue_num
+#           value: !lambda return state*255;
 
-number:
-  - platform: template
-    id: red_num
-    min_value: 0
-    max_value: 255
-    step: 1
-    optimistic: True
+# number:
+#   - platform: template
+#     id: red_num
+#     min_value: 0
+#     max_value: 255
+#     step: 1
+#     optimistic: True
 
-  - platform: template
-    id: green_num
-    min_value: 0
-    max_value: 255
-    step: 1
-    optimistic: True
+#   - platform: template
+#     id: green_num
+#     min_value: 0
+#     max_value: 255
+#     step: 1
+#     optimistic: True
 
-  - platform: template
-    id: blue_num
-    min_value: 0
-    max_value: 255
-    step: 1
-    optimistic: True
+#   - platform: template
+#     id: blue_num
+#     min_value: 0
+#     max_value: 255
+#     step: 1
+#     optimistic: True
