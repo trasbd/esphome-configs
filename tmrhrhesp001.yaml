@@ -1,10 +1,13 @@
 substitutions:
+  ota_new: !secret ota_new_001
   deviceNumber: "01"
   devicename: tmrhrhesp0$deviceNumber
   deviceIP: 192.168.86.2$deviceNumber
 
 esphome:
   name: $devicename
+  on_boot:
+    - lambda: 'id(my_ota).set_auth_password("${ota_new}");'  # TEMP key rotation: remove after first flash
   comment: "Living Room"
 
 #  ipv6 pr
@@ -24,11 +27,12 @@ logger:
 api:
   
   encryption:
-    key: "uJ2NpNEjoeyd97hM1ueo3B8zm6k5g39pGxGqkSmtLIM="
+    key: !secret api_key_001
 
 ota:
   - platform: esphome
-    password: "22ce48a66a5653f5aa4d63e4ea5d6558"
+    id: my_ota
+    password: !secret ota_old_001
 
 <<: !include .common.yaml
 
