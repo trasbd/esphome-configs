@@ -1,0 +1,103 @@
+substitutions:
+  deviceNumber: "14"
+  devicename: tmrhrhesp0$deviceNumber
+  deviceIP: 192.168.86.2$deviceNumber
+
+esphome:
+  name: "$devicename"
+  friendly_name: "Med Tracker"
+  comment: "Medicine tracker: ESP32-CAM + PN532 NFC reader (tags on bottle lids)"
+
+# AI-Thinker ESP32-CAM. The camera isn't used here, which frees up pins.
+esp32:
+  board: esp32cam
+  framework:
+    type: esp-idf
+    advanced:
+      flash_chip: generic
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_key_014
+
+ota:
+  - platform: esphome
+    encryption:  # uses the api: encryption key
+
+# Use packages (not <<:) so this file's text_sensor list is merged with the
+# wifi_info one in .common.yaml instead of replacing it.
+packages:
+  common: !include .common.yaml
+
+# PN532 wiring (set the PN532's DIP switches to I2C: SW1=ON, SW2=OFF)
+#   PN532 SDA -> GPIO14
+#   PN532 SCL -> GPIO15
+#   PN532 VCC -> 3.3V (or 5V; the red PN532 boards accept either)
+#   PN532 GND -> GND
+# Avoid GPIO12: it's a strapping pin and the board won't boot if it's pulled high.
+i2c:
+  - id: nfc_i2c
+    sda: GPIO14
+    scl: GPIO15
+    scan: true
+
+pn532_i2c:
+  id: nfc_reader
+  i2c_id: nfc_i2c
+  update_interval: 1s
+  on_tag:
+    then:
+      # Each sticker shows up in HA under Settings -> Tags; its tag.* entity
+      # records when it was last scanned.
+      - homeassistant.tag_scanned: !lambda 'return x;'
+      - text_sensor.template.publish:
+          id: last_tag
+          state: !lambda 'return x;'
+      - script.execute: scan_feedback
+
+text_sensor:
+  - platform: template
+    id: last_tag
+    name: "$devicename Last Tag"
+    icon: mdi:nfc-variant
+
+binary_sensor:
+  - platform: status
+    name: "$devicename Status"
+
+# White flash LED (GPIO4), dimmed. Gives a short blink to confirm each scan.
+output:
+  - platform: ledc
+    id: flash_output
+    pin: GPIO4
+
+light:
+  - platform: monochromatic
+    id: flash_light
+    name: "$devicename Flash"
+    output: flash_output
+    default_transition_length: 0s
+
+script:
+  - id: scan_feedback
+    mode: restart
+    then:
+      - light.turn_on:
+          id: flash_light
+          brightness: 15%
+      - delay: 150ms
+      - light.turn_off: flash_light
+
+# Red LED on the back (GPIO33, active low) shows Wi-Fi/API problems
+status_led:
+  pin:
+    number: GPIO33
+    inverted: true
+
+sensor:
+  - platform: uptime
+    name: $devicename Uptime
+  - platform: wifi_signal
+    name: "$devicename WiFi Signal Sensor"
