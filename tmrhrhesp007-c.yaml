@@ -1,5 +1,10 @@
+substitutions:
+  ota_new: !secret ota_new_007
+
 esphome:
   name: tmrhrhesp007
+  on_boot:
+    - lambda: 'id(my_ota).set_auth_password("${ota_new}");'  # TEMP key rotation: remove after first flash
   comment: "BLE LED Bar"
 
 # https://github.com/esphome/esphome.git#2022.10.1
@@ -15,11 +20,12 @@ logger:
 # Enable Home Assistant API
 api:
   encryption:
-    key: "Pd+HDHu9mIFWMEeoQ+AuJbK66ItDenxSfys1sKicgXo="
+    key: !secret api_key_007
 
 ota:
   - platform: esphome
-    password: "eff289fc1940e92b40d2c6cc41ba717a"
+    id: my_ota
+    password: !secret ota_old_007
 
 # network:
 #     enable_ipv6: true
