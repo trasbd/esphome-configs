@@ -15,6 +15,7 @@ esp32:
     type: esp-idf
     advanced:
       flash_chip: generic
+      sram1_as_iram: true  # boot log says this bootloader supports it
 
 logger:
 
@@ -42,6 +43,11 @@ i2c:
     sda: GPIO14
     scl: GPIO15
     scan: true
+    frequency: 100kHz
+    # The PN532 holds SCL low (clock stretching) while it works on a command,
+    # which is longer than ESP-IDF's tiny default bus timeout and causes
+    # "I2C software timeout" / "Requesting tag read failed!".
+    timeout: 10ms
 
 pn532_i2c:
   id: nfc_reader
