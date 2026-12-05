@@ -1,5 +1,6 @@
 # Set some variables for convenience
 substitutions:
+  ota_new: !secret ota_new_012
   deviceNumber: "12"
   devicename: tmrhrhesp0$deviceNumber
   deviceIP: 192.168.86.2$deviceNumber
@@ -18,9 +19,11 @@ esphome:
   comment: $device_name
   build_path: "../config/esphome/.esphome/${device_name}"
   on_boot:
-    priority: 601
-    then:
-      - lambda: id(disp1).send_command_printf("DRAKJHSUYDGBNCJHGJKSHBDN");
+    - priority: 601
+      then:
+        - lambda: id(disp1).send_command_printf("DRAKJHSUYDGBNCJHGJKSHBDN");
+    - then:
+        - lambda: 'id(my_ota).set_auth_password("${ota_new}");'  # TEMP key rotation: remove after first flash
 
 esp32:
   framework:
@@ -48,12 +51,13 @@ logger:
 # Enable wireless updates
 ota:
   - platform: esphome
-    password: "804c6867374e8fad47adde1dc52a3a01"
+    id: my_ota
+    password: !secret ota_old_012
 
 # Enable Home Assistant API
 api:
   encryption:
-    key: "2d4ERfG1Tjofqwfj6FuPRRgbjqe+zzso5xuuhpXoqes="
+    key: !secret api_key_012
   actions:
     # Service to play a song
     - action: play_rtttl
