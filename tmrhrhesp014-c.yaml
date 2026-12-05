@@ -18,6 +18,28 @@ esp32:
       sram1_as_iram: true  # boot log says this bootloader supports it
 
 logger:
+  # TEMPORARY: verbose PN532 logging while debugging "tags never detected".
+  # Delete the level/logs lines (back to a bare `logger:`) once it works.
+  level: VERY_VERBOSE
+  logs:
+    pn532: VERY_VERBOSE
+    pn532_i2c: VERY_VERBOSE
+    i2c.idf: DEBUG
+    api: DEBUG
+    api.connection: DEBUG
+    api.service: DEBUG
+    scheduler: DEBUG
+    component: DEBUG
+    wifi: DEBUG
+    sensor: DEBUG
+    text_sensor: DEBUG
+    light: DEBUG
+    mdns: DEBUG
+    web_server: DEBUG
+    web_server_idf: DEBUG
+    json: DEBUG
+    preferences: DEBUG
+    esp32.preferences: DEBUG
 
 api:
   encryption:
