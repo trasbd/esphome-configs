@@ -1,10 +1,13 @@
 substitutions:
+  ota_new: !secret ota_new_003
   deviceNumber: "3"
   devicename: tmrhrhesp00$deviceNumber
   deviceIP: 192.168.86.20$deviceNumber
 
 esphome:
   name: "$devicename"
+  on_boot:
+    - lambda: 'id(my_ota).set_auth_password("${ota_new}");'  # TEMP key rotation: remove after first flash
   comment: Cat Room
 
 esp32:
@@ -18,11 +21,12 @@ logger:
 # Enable Home Assistant API
 api:
   encryption:
-    key: "BydI86Q1ycxrnfaaezI1Pg6hJZu7JUl+jWeiBi9grRM="
+    key: !secret api_key_003
 
 ota:
   - platform: esphome
-    password: "79634c3c333563218cc758110472dc82"
+    id: my_ota
+    password: !secret ota_old_003
 
 <<: !include .common.yaml
 
