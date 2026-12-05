@@ -1,10 +1,5 @@
-substitutions:
-  ota_new: !secret ota_new_007
-
 esphome:
   name: tmrhrhesp007
-  on_boot:
-    - lambda: 'id(my_ota).set_auth_password("${ota_new}");'  # TEMP key rotation: remove after first flash
   comment: "BLE LED Bar"
 
 # https://github.com/esphome/esphome.git#2022.10.1
@@ -24,8 +19,7 @@ api:
 
 ota:
   - platform: esphome
-    id: my_ota
-    password: !secret ota_old_007
+    encryption:  # uses the api: encryption key
 
 # network:
 #     enable_ipv6: true
