@@ -8,6 +8,10 @@ esp32:
   board: esp32dev
   framework:
     type: esp-idf
+    advanced:
+      sram1_as_iram: true
+      minimum_chip_revision: "3.0"
+      flash_chip: generic
 
 # Enable logging
 logger:
