@@ -80,4 +80,7 @@ status_led:
     inverted: true
 
 sensor:
-  - <<: !include .commonSensor.yaml
+  - platform: uptime
+    name: $devicename Uptime
+  - platform: wifi_signal
+    name: "$devicename WiFi Signal Sensor"
