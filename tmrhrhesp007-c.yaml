@@ -97,11 +97,11 @@ wifi:
 #     platform: gpio
 #     pin: GPIO4
 
-esp32_ble_tracker:
-  scan_parameters:
-    active: false      # passive scans only
-    interval: 3000ms   # infrequent scans
-    window: 30ms       # tiny listen window
+# esp32_ble_tracker:
+#   scan_parameters:
+#     active: false      # passive scans only
+#     interval: 3000ms   # infrequent scans
+#     window: 30ms       # tiny listen window
 
 # bluetooth_proxy:
 #   active: true
