@@ -1,0 +1,83 @@
+substitutions:
+  deviceNumber: "13"
+  devicename: tmrhrhesp0$deviceNumber
+  deviceIP: 192.168.86.2$deviceNumber
+
+esphome:
+  name: "$devicename"
+  comment: "ESP32-CAM (Wish, AI-Thinker clone)"
+
+# Generic "ESP32-CAM" boards are almost always AI-Thinker clones:
+# ESP32-WROVER-ish module with 4MB PSRAM + OV2640 camera.
+esp32:
+  board: esp32cam
+  framework:
+    type: esp-idf
+
+psram:
+  mode: quad
+  speed: 80MHz
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret api_key_013
+
+ota:
+  - platform: esphome
+    encryption:  # uses the api: encryption key
+
+<<: !include .common.yaml
+
+# AI-Thinker ESP32-CAM pinout
+esp32_camera:
+  name: $devicename Camera
+  external_clock:
+    pin: GPIO0
+    frequency: 20MHz
+  i2c_pins:
+    sda: GPIO26
+    scl: GPIO27
+  data_pins: [GPIO5, GPIO18, GPIO19, GPIO21, GPIO36, GPIO39, GPIO34, GPIO35]
+  vsync_pin: GPIO25
+  href_pin: GPIO23
+  pixel_clock_pin: GPIO22
+  power_down_pin: GPIO32
+  # Image settings
+  resolution: 800x600
+  jpeg_quality: 10
+  max_framerate: 10 fps
+  idle_framerate: 0.1 fps
+
+# View in a browser: http://<ip>:8080 (stream) and :8081 (snapshot)
+esp32_camera_web_server:
+  - port: 8080
+    mode: stream
+  - port: 8081
+    mode: snapshot
+
+# Bright white "flash" LED on the front (GPIO4). PWM so it can be dimmed;
+# it gets hot at full power, so keep it low.
+output:
+  - platform: ledc
+    id: flash_output
+    pin: GPIO4
+    channel: 2  # channels 0/1 are used by the camera clock
+
+light:
+  - platform: monochromatic
+    name: "$devicename Flash"
+    output: flash_output
+    default_transition_length: 0s
+
+# Small red LED on the back (GPIO33, active low) as the status LED
+status_led:
+  pin:
+    number: GPIO33
+    inverted: true
+
+sensor:
+  - <<: !include .commonSensor.yaml
