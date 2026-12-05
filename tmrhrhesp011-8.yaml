@@ -43,7 +43,7 @@ ads1115:
    continuous_mode: on
   
 sensor:
-  - name: "Akku 01"
+  - name: "Washer Water Level Current"
     id: ads1115_48_a0
     ads1115_id: ads1115_48
     multiplexer: 'A0_A1'
