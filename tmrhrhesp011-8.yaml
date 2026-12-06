@@ -18,11 +18,11 @@ logger:
 # Enable Home Assistant API
 api:
   encryption:
-    key: "2d4ERfG1Tjofqwfj6FuPRRgbjqe+zzso5xuuhpXoqes="
+    key: !secret api_key_011
 
 ota:
   - platform: esphome
-    password: "f5ff6fe7ce2a02b7d9e1982b21a3628a"
+    encryption:  # uses the api: encryption key
 
 <<: !include .common.yaml
     
@@ -39,7 +39,7 @@ ads1115:
    continuous_mode: on
   
 sensor:
-  - name: "Akku 01"
+  - name: "Washer Water Level Current"
     id: ads1115_48_a0
     ads1115_id: ads1115_48
     multiplexer: 'A0_A1'

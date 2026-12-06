@@ -21,11 +21,11 @@ logger:
 # Enable Home Assistant API
 api:
   encryption:
-    key: "m9vGPXDYrizWz7Ci4jFJzwaxzAAJ29VMOTZZWa5CnpM="
+    key: !secret api_key_008
 
 ota:
   - platform: esphome
-    password: "59287d54ef9d3246645016acd81e4783"
+    encryption:  # uses the api: encryption key
 
 <<: !include .common.yaml
 
@@ -45,11 +45,6 @@ ota:
 
 sensor:
   - <<: !include .commonSensor.yaml
-
-  - platform: homeassistant
-    name: "Glucose"
-    entity_id: sensor.dexcom_thomas_m_robert_gmail_com_glucose_value
-    id: "tmrglucose"
 
   - platform: dht
     model: DHT22

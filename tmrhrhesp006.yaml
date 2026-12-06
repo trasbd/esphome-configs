@@ -18,11 +18,11 @@ logger:
 # Enable Home Assistant API
 api:
   encryption:
-    key: "BDSik0DyLvQybAI2U7VvWl/yPH9sNQJX6RKsRdoPvrc="
+    key: !secret api_key_006
 
 ota:
   - platform: esphome
-    password: "637ad8549bf28a8cec2d6af580ef7164"
+    encryption:  # uses the api: encryption key
 
 <<: !include .common.yaml
 
