@@ -14,7 +14,7 @@ wifi:
   manual_ip:
      static_ip: $deviceIP
      gateway: 192.168.86.1
-     subnet: 255.255.0.0
+     subnet: 255.255.240.0
      dns1: 192.168.86.46
 
   #use_address: 192.168.86.113
@@ -31,6 +31,7 @@ web_server:
   port: 80
   include_internal: True
   version: 3
+  ota: false
 
 text_sensor:
   - platform: wifi_info
@@ -58,5 +59,3 @@ text_sensor:
 button:
   - platform: restart
     name: "$devicename Restart"
-  - platform: shutdown
-    name: $devicename Shutdown
