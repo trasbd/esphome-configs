@@ -10,9 +10,7 @@ esphome:
 esp32:
   board: esp32dev
   framework:
-    type: arduino
-
-
+    type: esp-idf
 
 # Enable logging
 logger:
@@ -20,15 +18,13 @@ logger:
 # Enable Home Assistant API
 api:
   encryption:
-    key: "q8ly1rMyxDQrES2YJqHeFsFRcyekmCK3lVdr0sHGRbQ="
+    key: !secret api_key_002
 
 ota:
   - platform: esphome
-    password: "6a8583c110bd17bb846f6707716d9e7a"
-
+    encryption:  # uses the api: encryption key
 
 <<: !include .common.yaml
-
 
 light:
   - platform: rgb
@@ -44,11 +40,8 @@ light:
           update_interval: 0.5s
       - pulse:
           name: "Slow Pulse"
-          # transition_length: 1s      # defaults to 1s
           update_interval: 2s
-      # Use default parameters:
       - random:
-      # Customize parameters
       - random:
           name: "My Slow Random Effect"
           transition_length: 30s
@@ -81,7 +74,6 @@ light:
           alpha: 95%
           intensity: 1.5%
 
-# Example output entry
 output:
   - platform: ledc
     id: output_componentR
@@ -93,97 +85,19 @@ output:
     id: output_componentB
     pin: 4
 
-#  - platform: ble_client
-#    ble_client_id: led_bar
-#    service_uuid: "10110000-5354-4F52-5A26-4249434B454C"
-#    characteristic_uuid: "10110013-5354-4f52-5a26-4249434b454c"
-#    require_response: false
-#    id: led_bar_output
-
 esp32_ble_tracker:
 
-# ble_client:
-#   - mac_address: BE:FF:C2:32:EF:5E
-#     id: led_bar
-#     on_connect: 
-#         - esp32_ble_tracker.stop_scan: 
-#     on_disconnect: 
-#         - esp32_ble_tracker.start_scan: 
-            
-  
-# switch:
-#   - platform: template
-#     name: "LED Bar"
-#     id: led_bar_switch
-#     assumed_state: true
-#     turn_on_action:
-#       - lambda: |-
-#             id(led_bar_switch).publish_state(true);
-#       - ble_client.ble_write:
-#           id: led_bar
-#           service_uuid: "FFF0"
-#           characteristic_uuid: "FFF3"
-#           # List of bytes to write.
-#           value: [0x7e, 00, 04, 01, 00, 00, 00, 00, 0xef]
-#     turn_off_action:
-#       - lambda: |-
-#           id(led_bar_switch).publish_state(false);
-#       - ble_client.ble_write:
-#           id: led_bar
-#           service_uuid: "FFF0"
-#           characteristic_uuid: "FFF3"
-#           # List of bytes to write.
-#           value: [0x7e, 00, 04, 00, 00, 00, 00, 00, 0xef]
-
-    
-  # - platform: template
-  #   name: "Red Button"
-  #   on_press:
-  #     then:
-  #       - switch.turn_on: led_bar_switch
-  #       - ble_client.ble_write:
-  #           id: led_bar
-  #           service_uuid: "FFF0"
-  #           characteristic_uuid: "FFF3"
-  #           # List of bytes to write.
-  #           value: [0x7e, 00, 05, 03, 0xff, 00, 00, 00, 0xef]
-
-  # - platform: template
-  #   name: "Blue Button"
-  #   on_press:
-  #     then:
-  #     - switch.turn_on: led_bar_switch
-  #     #- delay: 5s
-  #     - ble_client.ble_write:
-  #         id: led_bar
-  #         service_uuid: "FFF0"
-  #         characteristic_uuid: "FFF3"
-  #         # List of bytes to write.
-  #         #                         R       G     B
-  #         value: [0x7e, 00, 05, 03, 0x00, 0x00, 255, 00, 0xef]
-
-  # - platform: template
-  #   name: "Green Button"
-  #   on_press:
-  #     then:
-  #     - switch.turn_on: led_bar_switch
-  #     #- delay: 5s
-  #     - ble_client.ble_write:
-  #         id: led_bar
-  #         service_uuid: "FFF0"
-  #         characteristic_uuid: "FFF3"
-  #         # List of bytes to write.
-  #         #                         R       G     B
-  #         value: [0x7e, 00, 05, 03, 0x00, 255, 0, 00, 0xef]
+bluetooth_proxy:
 
 sensor:
+  # DHT22 – your original temp/humidity
   - platform: dht
     model: DHT22
     pin: 13
     temperature:
       name: "$devicename Temperature"
       filters:
-      - lambda: return x * (9.0/5.0) + 32.0;
+        - lambda: return x * (9.0/5.0) + 32.0;
       unit_of_measurement: "°F"
     humidity:
       name: "$devicename Humidity"

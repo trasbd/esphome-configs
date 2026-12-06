@@ -7,19 +7,24 @@ esphome:
 esp32:
   board: esp32dev
   framework:
-    type: arduino
+    type: esp-idf
+    advanced:
+      sram1_as_iram: true
+      minimum_chip_revision: "3.0"
+      flash_chip: generic
 
 # Enable logging
 logger:
+  baud_rate: 115200
 
 # Enable Home Assistant API
 api:
   encryption:
-    key: "Pd+HDHu9mIFWMEeoQ+AuJbK66ItDenxSfys1sKicgXo="
+    key: !secret api_key_007
 
 ota:
   - platform: esphome
-    password: "eff289fc1940e92b40d2c6cc41ba717a"
+    encryption:  # uses the api: encryption key
 
 # network:
 #     enable_ipv6: true
@@ -31,8 +36,8 @@ wifi:
   manual_ip:
     static_ip: 192.168.86.207
     gateway: 192.168.86.1
-    subnet: 255.255.0.0
-    dns1: 192.168.86.45
+    subnet: 255.255.240.0
+    dns1: 192.168.86.46
 
   # Enable fallback hotspot (captive portal) in case wifi connection fails
 #   ap:
@@ -97,6 +102,15 @@ wifi:
 #     pin: GPIO4
 
 esp32_ble_tracker:
+  scan_parameters:
+    active: false      # passive scans only
+    interval: 3000ms   # infrequent scans
+    window: 30ms       # tiny listen window
+
+# bluetooth_proxy:
+#   active: true
+#   connection_slots: 1  # minimize connections it can hold
+
 
 ble_client:
   - mac_address: BE:FF:C2:32:EF:5E
@@ -113,9 +127,9 @@ ble_client:
     on_disconnect: 
         - esp32_ble_tracker.start_scan:
 
-# button:
-#   - platform: restart
-#     name: "TMRHRHESP007 Restart"
+button:
+   - platform: restart
+     name: "TMRHRHESP007 Restart"
   # - platform: shutdown
   #   name: "TMRHRHESP007 Shutdown"
 
