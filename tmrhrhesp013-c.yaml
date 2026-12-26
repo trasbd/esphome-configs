@@ -90,7 +90,32 @@ status_led:
     number: GPIO33
     inverted: true
 
+# microSD card slot (not used by this config; ESPHome has no built-in SD support)
+#   GPIO14  CLK
+#   GPIO15  CMD      (boot strapping pin)
+#   GPIO2   DATA0    (boot strapping pin)
+#   GPIO4   DATA1    (shared with the flash LED)
+#   GPIO12  DATA2    (boot strapping pin: must be low at boot, so no pull-up)
+#   GPIO13  DATA3    (shared with the DS18B20 below)
+# 1-bit mode only transfers data over GPIO14, 15 and 2, which frees the flash LED.
+# GPIO13 is still wired to the card, so move the DS18B20 before using a card.
+# Cards: up to 32GB, formatted FAT32, is the safe choice.
+
+# DS18B20 temperature probe on GPIO13 (free as long as the SD card slot is unused).
+# Needs a 4.7k pull-up resistor from data to 3.3V.
+one_wire:
+  - platform: gpio
+    pin: GPIO13
+
 sensor:
+  # With a single probe on the bus, no address is needed.
+  - platform: dallas_temp
+    name: "$devicename Temperature"
+    update_interval: 60s
+    # The sensor reads in Celsius; convert to Fahrenheit.
+    unit_of_measurement: "°F"
+    filters:
+      - lambda: return x * 9.0 / 5.0 + 32.0;
   - platform: uptime
     name: $devicename Uptime
   - platform: wifi_signal
