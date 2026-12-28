@@ -31,6 +31,13 @@ web_server:
   port: 80
   include_internal: True
   version: 3
+  # NEW: css_include and js_include compile the custom Windows XP style page into
+  # the firmware. The device serves the files at /0.css and /0.js.
+  css_include: web/app.css
+  js_include: web/app.js
+  # NEW: Without js_url, version 3 loads the default page from oi.esphome.io.
+  # An empty value turns that off, so only the custom page is loaded.
+  js_url: ""
   ota: false
 
 text_sensor:

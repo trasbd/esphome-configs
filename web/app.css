@@ -1,0 +1,124 @@
+/* Windows XP look, light only.
+   Home Assistant hosts the Bliss picture (config/www/esphome/bliss.png). The hill
+   made of the gradients after it shows if the picture cannot load.
+   Names starting with -- are CSS variables: set once here and read with var(). */
+:root {
+  --bliss: url(https://home.app.trasbd.net/local/esphome/bliss.png) center / cover,
+    radial-gradient(75% 42% at 22% 108%, #79b43a 60%, #0000 61%), radial-gradient(90% 48% at 82% 114%, #5d9c2b, #6fb035 60%, #0000 61%),
+    linear-gradient(#2f6fd6, #6ea6ee 50%, #cfe3fa 85%);
+  color-scheme: only light;
+  --frame: #0855dd; --frame-dark: #001ea0; --caption: #fff; --caption-shadow: #0f1089;
+  --bar: linear-gradient(#0997ff, #0053ee 3px, #0050ee 7px, #0066ff 22px, #0066ff 25px, #005bff 28px, #003dd7 31px, #0855dd 32px);
+  --min: radial-gradient(circle at 90% 90%, #0054e9 0, #2263d5 55%, #4479e4 70%, #a3bbec 100%); --min-hot: radial-gradient(circle at 90% 90%, #3a86ff, #5a96ff 55%, #c5d8ff);
+  --client: #ece9d8; --card: #fbfaf5; --ink: #000; --name: #0046d5; --num: #003399; --soft: #5a5a50; --line: #d0d0bf;
+  --btn: linear-gradient(#fff, #f3f2ec 45%, #ebe9e0 85%, #d8d0c4); --btn-down: linear-gradient(#d8d4c8, #e6e4dc); --btn-edge: #003c74; --hot: #f9b233;
+  --lit-bg: #fffdf2; --lit-edge: #f3a21b;
+  --field: #fff; --field-edge: #7f9db9; --accent: #0a4fd8; --warn: #8a5300; --bad: #b3261e;
+  --tip: #ffffe1; --tip-ink: #000;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { min-height: 100%; background: #3f73c9; }
+body { color: var(--ink); font: 14px/1.45 Tahoma, Verdana, "DejaVu Sans", sans-serif; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--bliss); }
+esp-app { display: block; max-width: 1240px; margin: auto; padding: 24px 24px 48px; }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 32px; flex-wrap: wrap; margin-bottom: 24px; color: #fff; text-shadow: 0 1px 2px #001a4d, 0 0 5px #001a4d, 0 0 12px #001a4dcc; }
+h1 { font: italic 700 36px/1.15 "Franklin Gothic Medium", "Trebuchet MS", sans-serif; text-wrap: balance; }
+h3 { font-size: 14px; font-weight: 400; color: var(--name); overflow-wrap: anywhere; }
+.conn { text-align: right; font-variant-numeric: tabular-nums; }
+.link::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 7px; vertical-align: -1px; border: 1px solid #0b4d12; border-radius: 50%; background: radial-gradient(circle at 40% 25%, #eaffd9, #5fd13f 45%, #17831b); }
+.offline .link::before { border-color: #5e0b06; background: radial-gradient(circle at 40% 25%, #ffe3dc, #e8503a 45%, #96170c); }
+.offline .groups { opacity: .6; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
+.groups, aside { display: grid; gap: 20px; min-width: 0; }
+
+/* Window: title bar, frame, client area */
+.win { min-width: 0; padding: 0 4px 4px; border-radius: 8px 8px 0 0; background: var(--bar) var(--frame); box-shadow: inset 1px 0 var(--frame-dark), inset -1px -1px var(--frame-dark), 3px 4px 10px #0007; }
+.titlebar { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 32px; padding: 0 2px 0 6px; }
+h2 { font: 700 15px "Trebuchet MS", Tahoma, sans-serif; color: var(--caption); text-shadow: 1px 1px var(--caption-shadow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.min { position: relative; flex: none; width: 23px; height: 23px; padding: 0; border: 1px solid #fff; border-radius: 3px; background: var(--min); }
+.min::before { content: ""; position: absolute; inset: -6px; }
+.min::after { content: ""; position: absolute; left: 4px; top: 14px; width: 8px; height: 3px; background: #fff; }
+.min[aria-expanded=false]::after { top: 5px; width: 11px; height: 10px; border: 1px solid #fff; border-top-width: 3px; background: none; }
+.min:hover { background: var(--min-hot); }
+.client { padding: 14px; background: var(--client); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; align-items: start; }
+.cards:empty { display: none; }
+.cards:not(:empty) + .actions { margin-top: 12px; }
+.card { min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.status { color: var(--soft); }
+/* Things that are on get XP's orange highlight. Color lights use their own color. */
+.lit { border-color: var(--lit, var(--lit-edge)); background: var(--lit-bg); box-shadow: inset 0 0 0 1px var(--lit, var(--lit-edge)); }
+.lit .status { color: var(--ink); }
+
+.reading { margin-top: 2px; font: 36px/1.2 "Trebuchet MS", Tahoma, sans-serif; color: var(--num); }
+.unit { margin-left: 5px; font-size: 18px; color: var(--soft); }
+.missing .reading { font-size: 17px; color: var(--soft); line-height: 43px; }
+.text { margin-top: 4px; font-size: 16px; overflow-wrap: anywhere; }
+.spark { position: relative; height: 44px; margin-top: 10px; touch-action: pan-y; }
+.spark svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.spark-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.spark-dot { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.tip, .toast { border: 1px solid #000; background: var(--tip); color: var(--tip-ink); box-shadow: 2px 2px 4px #0006; }
+.tip { position: absolute; bottom: 100%; transform: translateX(-50%); padding: 2px 6px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.tip:empty { display: none; }
+
+button, select, input { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions button, .field button:not(.toggle), .field select { min-height: 36px; padding: 4px 14px; border: 1px solid var(--btn-edge); border-radius: 3px; background: var(--btn); }
+.actions button:hover, .field button:not(.toggle):hover { box-shadow: inset 0 0 0 2px var(--hot); }
+.actions button:active, .field button:not(.toggle):active, .actions [aria-pressed=true] { background: var(--btn-down); box-shadow: inset 1px 1px 3px #0006; }
+.actions .armed, .actions .armed:hover { border-color: #5e0b06; background: linear-gradient(#e8806a, #c93a20 45%, #a92a12); color: #fff; }
+.body > .actions, .field, .slider { margin-top: 12px; }
+.field { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.field select, .field input:not([type=color]) { min-width: 0; flex: 0 1 100%; border: 1px solid var(--field-edge); border-radius: 0; background: var(--field); }
+.field input:not([type=color]) { min-height: 36px; padding: 4px 8px; }
+.field span { flex: none; min-width: 52px; }
+.field input[type=color] { width: 64px; height: 36px; padding: 2px; border: 1px solid var(--btn-edge); border-radius: 3px; background: var(--btn); cursor: pointer; }
+
+/* On, and slider fill, are the green blocks of XP's progress bar. */
+.toggle { flex: none; position: relative; width: 54px; height: 28px; padding: 0; border: 1px solid var(--btn-edge); border-radius: 3px; background: var(--field); box-shadow: inset 1px 1px 3px #0004; }
+.toggle::after { content: ""; position: absolute; top: 1px; left: 1px; width: 22px; height: 24px; border: 1px solid var(--btn-edge); border-radius: 3px; background: var(--btn); transition: transform .15s; }
+.toggle::before { content: ""; position: absolute; inset: -8px; }
+.toggle[aria-checked=true] { background: repeating-linear-gradient(90deg, #0000 0 7px, var(--field) 7px 9px), linear-gradient(#b5f0b0, #35c935 50%, #7be07b); }
+.toggle[aria-checked=true]::after { transform: translateX(28px); }
+.toggle:hover::after { box-shadow: inset 0 0 0 2px var(--hot); }
+
+.slider { display: grid; grid-template-columns: 1fr auto; }
+.slider output { font-variant-numeric: tabular-nums; }
+.slider input { --track: repeating-linear-gradient(90deg, #0000 0 8px, var(--field) 8px 10px), linear-gradient(90deg, #35c935 var(--fill, 0%), var(--field) var(--fill, 0%)); grid-column: 1 / -1; width: 100%; height: 32px; margin: 0; appearance: none; background: none; cursor: pointer; touch-action: pan-y; }
+.slider input::-webkit-slider-runnable-track { height: 10px; border: 1px solid var(--btn-edge); border-radius: 3px; background: var(--track); }
+.slider input::-moz-range-track { height: 8px; border: 1px solid var(--btn-edge); border-radius: 3px; background: var(--track); }
+.slider input::-webkit-slider-thumb { appearance: none; width: 13px; height: 24px; margin-top: -8px; border: solid #778892; border-width: 3px 1px; border-block-color: #21a121; border-radius: 3px; background: var(--btn); }
+.slider input::-moz-range-thumb { width: 11px; height: 18px; border: solid #778892; border-width: 3px 1px; border-block-color: #21a121; border-radius: 3px; background: var(--btn); }
+.slider input:hover::-webkit-slider-thumb { border-block-color: var(--hot); }
+.slider input:hover::-moz-range-thumb { border-block-color: var(--hot); }
+
+.camera img { display: block; width: 100%; margin-bottom: 12px; background: var(--line); }
+
+.row { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.row dt { color: var(--soft); flex: none; max-width: 50%; }
+.row dd { text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+dl:not(:empty) + .actions:not(:empty) { margin-top: 12px; }
+.log ol { list-style: none; padding: 6px 8px; height: 320px; margin-bottom: 12px; overflow: auto; border: 1px solid var(--field-edge); background: var(--field); font: 13px/1.5 "Lucida Console", Consolas, ui-monospace, monospace; }
+.log ol:empty::before { content: "New messages will show up here."; color: var(--soft); font: 14px Tahoma, Verdana, sans-serif; }
+.log li { padding: 2px 0; overflow-wrap: anywhere; }
+.log time { color: var(--soft); margin-right: 8px; }
+.log b { margin-right: 8px; }
+.l-W span { color: var(--warn); }
+.l-E span { color: var(--bad); }
+.toast { position: fixed; right: 20px; bottom: 20px; width: max-content; max-width: min(380px, calc(100vw - 40px)); padding: 10px 14px; border-radius: 7px; }
+
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  esp-app { padding: 16px 10px 40px; }
+  h1 { font-size: 30px; }
+  header { margin: 0 6px 18px; }
+  .conn { text-align: left; display: flex; gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
