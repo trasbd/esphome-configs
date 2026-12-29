@@ -6,21 +6,13 @@ substitutions:
   node_name: $devicename
   device_name: $devicename
 
-globals:
-  - id: allowed_macs
-    type: std::vector<std::string>
-    restore_value: no
-    initial_value: '{ "DE:E0:39:49:3D:A1", "D7:38:31:39:5F:0B"}'
-
-
 esphome:
   name: $node_name
   comment: $device_name
   build_path: "../config/esphome/.esphome/${device_name}"
-  on_boot:
-    priority: 601
-    then:
-      - lambda: id(disp1).send_command_printf("DRAKJHSUYDGBNCJHGJKSHBDN");
+  # CHANGED: The on_boot block that sent "DRAKJHSUYDGBNCJHGJKSHBDN" was removed. It ran before
+  # the display was ready, so ESPHome dropped the command. exit_reparse_on_start in the
+  # display section now sends the same command at the correct moment.
 
 esp32:
   framework:
@@ -38,6 +30,15 @@ wifi:
     subnet: 255.255.240.0
     dns1: 192.168.86.46
 
+  # NEW: Fallback hotspot, the same as in .common.yaml. It starts only when the normal
+  # network cannot be reached, and it uses the same password as that network.
+  ap:
+    ssid: "$devicename Fallback Hotspot"
+    password: !secret wifi_password
+
+# NEW: Shows a page for choosing a WiFi network to any device that joins the hotspot.
+captive_portal:
+
 web_server:
   port: 80
   version: 3
@@ -49,6 +50,9 @@ web_server:
   # NEW: Without js_url, version 3 loads the default page from oi.esphome.io.
   # An empty value turns that off, so only the custom page is loaded.
   js_url: ""
+  # NEW: captive_portal also enables a firmware upload page, which has no password.
+  # false keeps that page off the normal network, as in .common.yaml.
+  ota: false
 
 # Enable logging
 logger:
@@ -60,6 +64,9 @@ ota:
 
 # Enable Home Assistant API
 api:
+  # NEW: The default is 15min, which restarts the panel when Home Assistant has been
+  # disconnected for that long. 0s turns this off, so an outage does not affect the relays.
+  reboot_timeout: 0s
   encryption:
     key: !secret api_key_012
   actions:
@@ -108,16 +115,29 @@ binary_sensor:
     pin:
       number: 14
       inverted: true
-    on_click:
-      - switch.toggle: left_switch_state_panel
+    # NEW: A press counts once the contact has been steady for 20ms. This ignores the rapid
+    # on/off flicker of a mechanical contact, which on_press would otherwise react to.
+    filters:
+      - delayed_on: 20ms
+    # CHANGED: Was on_click, which only accepts presses of 50 to 350ms and acts on release.
+    # on_press acts as soon as the button goes down, however long it is held.
+    # CHANGED: Was switch.toggle on left_switch_state_panel. That display switch ignores
+    # commands while the display is not ready, so the button now toggles the relay directly.
+    on_press:
+      - fan.toggle: relay_1
 
   - platform: gpio
     name: $device_name Right Button
     pin:
       number: 27
       inverted: true
-    on_click:
-      - switch.toggle: right_switch_state_panel
+    # NEW: Same contact filter as the left button.
+    filters:
+      - delayed_on: 20ms
+    # CHANGED: Was on_click with switch.toggle on right_switch_state_panel, for the same
+    # reasons as the left button.
+    on_press:
+      - light.toggle: relay_2
 
   - platform: nextion
     internal: false
@@ -199,12 +219,31 @@ fan:
     output: relay_1_output
     id: relay_1
     name: $device_name Bedroom Ceiling Fan
+    # NEW: Returns to the last saved state after a restart. The default is always off.
+    restore_mode: RESTORE_DEFAULT_OFF
+    # NEW: Copies each relay change to the display button, whatever caused the change (wall
+    # button, web page or Home Assistant). This replaces the left_switch_state_ha text sensor,
+    # which received the state back from Home Assistant and stopped working without it.
+    # No loop is possible: these triggers run only when the state really changes, and the
+    # display switch below acts only when the relay differs from it.
+    on_turn_on:
+      - switch.turn_on: left_switch_state_panel
+    on_turn_off:
+      - switch.turn_off: left_switch_state_panel
 
 light:
   - platform: binary
     output: relay_2_output
     id: relay_2
     name: $device_name Bedroom Ceiling Light
+    # NEW: Same restore and display update as the fan. This replaces right_switch_state_ha.
+    # For a light, on_turn_off also runs when an "off" command arrives while it is already
+    # off. This cannot loop either, because the display switch does not report a repeated state.
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - switch.turn_on: right_switch_state_panel
+    on_turn_off:
+      - switch.turn_off: right_switch_state_panel
 
 switch:
   # Pin 4 always needs to be on to power up the display
@@ -223,10 +262,20 @@ switch:
     internal: true
     id: left_switch_state_panel
     component_name: btnLightLeft
+    # CHANGED: Was an unconditional fan.turn_on / fan.turn_off. The condition skips the relay
+    # when it already has the right state, which is the case after an update from the relay.
     on_turn_on:
-      - fan.turn_on: relay_1
+      - if:
+          condition:
+            fan.is_off: relay_1
+          then:
+            - fan.turn_on: relay_1
     on_turn_off:
-      - fan.turn_off: relay_1
+      - if:
+          condition:
+            fan.is_on: relay_1
+          then:
+            - fan.turn_off: relay_1
 
   #-------------------------------------------------
   # Right switch state (from panel)
@@ -235,10 +284,19 @@ switch:
     internal: true
     id: right_switch_state_panel
     component_name: btnLightRight
+    # CHANGED: Same condition as the left switch, for the light.
     on_turn_on:
-      - light.turn_on: relay_2
+      - if:
+          condition:
+            light.is_off: relay_2
+          then:
+            - light.turn_on: relay_2
     on_turn_off:
-      - light.turn_off: relay_2
+      - if:
+          condition:
+            light.is_on: relay_2
+          then:
+            - light.turn_off: relay_2
 
   - platform: nextion
     name: Red Button
@@ -296,6 +354,9 @@ display:
   - platform: nextion
     id: disp1
     uart_id: tf_uart
+    # NEW: Sends "DRAKJHSUYDGBNCJHGJKSHBDN" just before connecting. The command takes the
+    # display out of "reparse mode", a mode in which it ignores normal commands.
+    exit_reparse_on_start: true
     tft_url: http://homeassistant.local:8123/local/${devicename}.tft
     # A little fun...
     on_setup:
@@ -304,59 +365,24 @@ display:
             id: brightness
             value: 75
         - lambda: |-
-            id(disp1).send_command_printf("DRAKJHSUYDGBNCJHGJKSHBDN");
+            // CHANGED: The "DRAKJHSUYDGBNCJHGJKSHBDN" line was removed from here, because
+            // exit_reparse_on_start already sends it.
             id(disp1).send_command_printf("page main");
             id(disp1).set_component_text_printf("btnLightLeft","%s", "Fan");
             id(disp1).set_component_text_printf("btnLightRight","%s", "Light");
             id(disp1).set_component_text_printf("about.txtNode", "%s", App.get_name().c_str());
+            // NEW: Shows the current relay states once the display is ready. The relays are
+            // restored earlier, at a point where the display still ignores updates.
+            // "a ? b : c" means b when a is true, otherwise c.
+            id(relay_1).state ? id(left_switch_state_panel).turn_on() : id(left_switch_state_panel).turn_off();
+            id(relay_2).remote_values.is_on() ? id(right_switch_state_panel).turn_on() : id(right_switch_state_panel).turn_off();
 
     #        - button.press: rtttl_song_button
-    on_page:
-      then:
-        lambda: |-
-          switch (x) {
-            case 0x02: // wifi_qr_page
-              // Manually trigger update for controls on page 0x02 here
-              break;
-          }
 
 text_sensor:
-  #-------------------------------------------------
-  # Left switch entity updates (From home assistant)
-  #-------------------------------------------------
-  - platform: homeassistant
-    internal: true
-    entity_id: fan.tmrhrhesp012_bedroom_ceiling_fan
-    id: left_switch_state_ha
-    on_value:
-      then:
-        - lambda: |-
-            if(x=="on") {
-              //id(disp1).send_command_printf("btnLightLeft.val=1");
-              id(left_switch_state_panel).turn_on();
-            } else {
-              //id(disp1).send_command_printf("btnLightLeft.val=0");
-              id(left_switch_state_panel).turn_off();
-            }
-
-  #-------------------------------------------------
-  # Right switch entity updates (From home assistant)
-  #-------------------------------------------------
-  - platform: homeassistant
-    internal: true
-    entity_id: light.tmrhrhesp012_bedroom_ceiling_light
-    id: right_switch_state_ha
-    on_value:
-      then:
-        - lambda: |-
-            if(x=="on") {
-              //id(disp1).send_command_printf("btnLightRight.val=1");
-              id(right_switch_state_panel).turn_on();
-              
-            } else {
-              //id(disp1).send_command_printf("btnLightRight.val=0");
-              id(right_switch_state_panel).turn_off();
-            }
+  # CHANGED: left_switch_state_ha and right_switch_state_ha were removed. The fan and light
+  # now update the display directly. The old code also treated every Home Assistant state
+  # other than "on", such as "unavailable", as a command to turn off.
 
   #-------------------------------------------------
   # Sun state (From home assistant)
@@ -459,5 +485,5 @@ script:
         }
 
         id(disp1).send_command_printf("main.picWeatherIcon.pic=%i", icon_id);
-        id(disp1).send_command_printf("selectFanSpeed.picWeatherIcon.pic=%i", icon_id);
-        id(disp1).send_command_printf("selectMode.picWeatherIcon.pic=%i", icon_id);
+        // CHANGED: The same command for the selectFanSpeed and selectMode pages was removed,
+        // because tmrhrhesp012.HMI does not contain those pages.
