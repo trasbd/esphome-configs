@@ -5,3 +5,5 @@
 /secrets.yaml
 /resources/
 /ui_design/
+# NEW: nspanel.bin is a local backup of the panel's flash memory, so it stays out of git.
+/nspanel.bin
